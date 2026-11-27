@@ -1,0 +1,12 @@
+name: beijing-air-quality
+
+dependencies:
+- python=3.11
+- numpy
+- pandas
+- matplotlib
+- seaborn
+- scipy
+- scikit-learn
+- pytest 
+- pip
