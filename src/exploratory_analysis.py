@@ -117,6 +117,32 @@ def plot_monthly_pm25(df, output_dir):
 
     print("\nMonthly graph saved to:", output_file)
     print("")
+def plot_station_pm25(df, output_dir):
+    """
+    Create and save a bar chart comparing average PM2.5
+    concentrations across monitoring stations.
+    """
+    station_avg = df.groupby("station")["PM2.5"].mean()
+    station_avg = station_avg.sort_values()
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    plt.figure(figsize=(12, 6))
+    plt.bar(station_avg.index, station_avg.values)
+    plt.title("Average PM2.5 Concentration by Monitoring Station")
+    plt.xlabel("Monitoring Station")
+    plt.ylabel("Average PM2.5 concentration (micrograms per cubic metre)")
+    plt.xticks(rotation=45)
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    output_file = output_dir / "pm25_station_comparison.png"
+    plt.savefig(output_file, dpi=300)
+    plt.show()
+
+    print("\nStation comparison saved to:", output_file)
+    print("")
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data" / "raw"
@@ -128,3 +154,4 @@ if __name__ == "__main__":
     plot_pm25_histogram(df, figures_dir)
     plot_pm25_boxplot(df, figures_dir)
     plot_monthly_pm25(df, figures_dir)
+    plot_station_pm25(df, figures_dir)

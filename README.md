@@ -101,3 +101,15 @@ The plot_monthly_pm25(df, output_dir) function generates a line graph showing ho
 The generated figure is saved at: results/figures/pm25_monthly_average.png
 
 The visualization shows substantial month-to-month variation in average PM2.5 concentrations throughout the observation period. It provides an initial overview of temporal patterns that can be investigated further through seasonal analysis.
+
+## 3.6 PM2.5 Comparison Across Monitoring Stations 
+The plot_station_pm25(df, output_dir) function generates a bar chart comparing average PM2.5 concentrations across the 12 monitoring stations and performs the following operations:
+1. Groups the dataset by monitoring station.
+2. Calculates the mean PM2.5 concentration for each station, excluding missing measurements.
+3. Sorts the station averages in ascending order.
+4. Creates a bar chart displaying the average concentration for each station.
+5. Adds a title, axis labels, rotated station names and horizontal grid lines.
+6. Saves the figure as a high-resolution PNG image.
+The generated figure is saved at: results/figures/pm25_station_comparison.png
+
+The visualization shows difference in average PM2.5 concentrations between monitoring stations. Dingling has the lowest average in the displayed comparison, while Dongsi has the highest. These differences provide an initial overview of spatial variation in air pollution across the monitoring network.
