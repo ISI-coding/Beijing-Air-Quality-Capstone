@@ -113,3 +113,28 @@ The plot_station_pm25(df, output_dir) function generates a bar chart comparing a
 The generated figure is saved at: results/figures/pm25_station_comparison.png
 
 The visualization shows difference in average PM2.5 concentrations between monitoring stations. Dingling has the lowest average in the displayed comparison, while Dongsi has the highest. These differences provide an initial overview of spatial variation in air pollution across the monitoring network.
+
+## 3.7 Weather Relationship Visualizations
+The plot_weather_relationships(df, output_dir) function generates scatter plots to explore the relationships between PM2.5 concentratiosn and four meteorological variables:
+1. TEMP: Temperature
+2. DEWP: Dew point
+3. PRES: Atmoshperic pressure
+4. WSPM: Wind speed
+The function performs the following operations:
+1. Defines the four meteorological variables to be investigated.
+2. Selects the current weather variable together with the PM2.5 column.
+3. Removes observations with missing values in either selected column using dropna().
+4. Randomly selects up to 10000 observations for each plot to make visualizations easier to interpret.
+5. Uses random_state=42 to ensure that the same sample is selected when the analysis is repeated with the same dataset.
+6. Creates a scatter plot for each meteorological variable, with the weather variable on the X-axis and PM2.5 concentration on the Y-axis.
+7. Adds titles, axis labels and grid lines.
+8. Saves each figure as a high-resolution PNG image.
+The generated figures are saved in results/figures/:
+1. pm25_vs_temp.png
+2. pm25_vs_dewp.png
+3. pm25_vs_pres.png
+4. pm25_vs_wspm.png
+
+These visualizations provide an initial exploration of the associations between meteorological conditions and PM2.5 concentrations. They can help identify possible patterns and relationships that will be investigated further through statistical analysis. 
+
+The scatter plots show associations only and do not establish causal relationships between weather conditions and air pollution.

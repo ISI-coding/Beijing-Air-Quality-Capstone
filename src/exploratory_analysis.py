@@ -143,6 +143,34 @@ def plot_station_pm25(df, output_dir):
 
     print("\nStation comparison saved to:", output_file)
     print("")
+def plot_weather_relationships(df, output_dir):
+    """
+    Create and save scatter plots showing relationships between PM2.5
+    and meteorological variables.
+    """
+    variables = ["TEMP", "DEWP", "PRES", "WSPM"]
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for variable in variables:
+        valid_data = df[[variable, "PM2.5"]].dropna()
+        sample_size = min(10000, len(valid_data))
+        sample_data = valid_data.sample(n=sample_size, random_state=42)
+
+        plt.figure(figsize=(9, 6))
+        plt.scatter(sample_data[variable], sample_data["PM2.5"], alpha=0.3, s=10)
+        plt.title(f"PM2.5 Concentration vs {variable}")
+        plt.xlabel(variable)
+        plt.ylabel("PM2.5 concentration (micrograms per cubic metre)")
+        plt.grid(alpha=0.3)
+        plt.tight_layout()
+
+        output_file = output_dir / f"pm25_vs_{variable.lower()}.png"
+        plt.savefig(output_file, dpi=300)
+        plt.show()
+        plt.close()
+
+        print("\nGraph saved to:", output_file)
+        print("")
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data" / "raw"
@@ -155,3 +183,4 @@ if __name__ == "__main__":
     plot_pm25_boxplot(df, figures_dir)
     plot_monthly_pm25(df, figures_dir)
     plot_station_pm25(df, figures_dir)
+    plot_weather_relationships(df, figures_dir)
