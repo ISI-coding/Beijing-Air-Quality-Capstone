@@ -1,4 +1,5 @@
 from pathlib import Path
+import matplotlib.pyplot as plt
 from data_loader import load_data
 
 def inspect_data(df):
@@ -36,9 +37,66 @@ def inspect_data(df):
     print("----------------")
     print(df["PM2.5"].describe().round(2))
 
+def plot_pm25_histogram(df, output_dir):
+    """
+    Create and save a histogram showing the distribution of 
+    PM2.5 concentrations.
+    
+    Parameters
+    df: pd.DataFrame
+    Combined air quality dataset.
+    output_dir: str or Path
+    Directory where the histogram will be saved.
+    
+    Returns: None
+    """
+    pm25 = df["PM2.5"].dropna()
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    plt.figure(figsize=(10, 6))
+    plt.hist(pm25, bins=50, edgecolor="black")
+    plt.title("Distribution of PM2.5 Concentrations")
+    plt.xlabel("PM2.5 concentration (micrograms per cubic metre)")
+    plt.ylabel("Number of observations")
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    output_file = output_dir / "pm25_histogram.png"
+    plt.savefig(output_file, dpi=300)
+    plt.show()
+
+    print("\nHistogram saved to:", output_file)
+    print("")
+def plot_pm25_boxplot(df, output_dir):
+    """
+    Create and save a boxplot of PM2.5 concentrations.
+    """
+    pm25 = df["PM2.5"].dropna()
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    plt.figure(figsize=(8, 6))
+    plt.boxplot(pm25)
+    plt.xticks([1], ["All observations"])
+    plt.title("Boxplot of PM2.5 Concentrations")
+    plt.ylabel("PM2.5 concentraition (micrograms per cubic metre)")
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    output_file = output_dir / "pm25_boxplot.png"
+    plt.savefig(output_file, dpi=300)
+    plt.show()
+
+    print("\nBoxplot saved to:", output_file)
+    print("")
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data" / "raw"
     
     df = load_data(data_dir)
     inspect_data(df)
+
+    figures_dir = project_root / "results" / "figures"
+    plot_pm25_histogram(df, figures_dir)
+    plot_pm25_boxplot(df, figures_dir)
