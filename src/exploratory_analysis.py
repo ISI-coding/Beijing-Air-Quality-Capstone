@@ -1,5 +1,6 @@
 from pathlib import Path
 import matplotlib.pyplot as plt
+import pandas as pd
 from data_loader import load_data
 
 def inspect_data(df):
@@ -90,6 +91,32 @@ def plot_pm25_boxplot(df, output_dir):
 
     print("\nBoxplot saved to:", output_file)
     print("")
+def plot_monthly_pm25(df, output_dir):
+    """
+    Create and save a line graph showing monthly average PM2.5
+    concentrations over the dataset period.
+    """
+    monthly_avg = df.groupby(["year", "month"], as_index=False)["PM2.5"].mean()
+    monthly_avg["date"] = pd.to_datetime(monthly_avg[["year", "month"]].assign(day=1))
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    plt.figure(figsize=(12, 6))
+    plt.plot(monthly_avg["date"], monthly_avg["PM2.5"], marker="o")
+    plt.title("Monthly Average PM2.5 Concentration")
+    plt.xlabel("Month")
+    plt.ylabel("Average PM2.5 concentration (micrograms per cubic metre)")
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.gcf().autofmt_xdate()
+
+    output_file = output_dir / "pm25_monthly_average.png"
+    plt.savefig(output_file, dpi=300)
+    plt.show()
+
+    print("\nMonthly graph saved to:", output_file)
+    print("")
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data" / "raw"
@@ -100,3 +127,4 @@ if __name__ == "__main__":
     figures_dir = project_root / "results" / "figures"
     plot_pm25_histogram(df, figures_dir)
     plot_pm25_boxplot(df, figures_dir)
+    plot_monthly_pm25(df, figures_dir)

@@ -62,3 +62,42 @@ The PM2.5 descriptive statistics show a mean concentration of approximately 79.8
 The maximum recorded PM2.5 value is 999. This value will be examined further during exploratory analysis rather than being removed without investigation.
 Missing values are present in several pollutant and meteorological variables. Their distribution will be considered when preparing the data for statistical analysis and modelling.
 These initial results provide an overview of the dataset and help identify aspects that require further investigation.
+
+## 3.3 PM2.5 Distribution Visualization 
+The exploratory_analysis.py module also generates a histogram to visualize the distribution of PM2.5 concentrations.
+
+The plot_pm25_histogram(df, output_dir) function performs the following operations:
+1. Selects the PM2.5 column from the combined dataset.
+2. Removes missing PM2.5 values for the purpose of visualization using dropna().
+3. Creates the output directory if it does not already exist.
+4. Generates a histogram with 50 bins to show the frequency distribution of PM2.5 concentrations.
+5. Adds a title, axis labels, and horizontal grid lines to improve readability.
+6. Saves the resulting figure as a high-resolution PNG image.
+The generated figure is saved at: results/figures/pm25_histogram.png
+
+This visualization provides an initial understanding of the distribution of PM2.5 concentrations and helps identify possible skewness and unusually high observations. Extreme values will be investigated further rather than automatically removed.
+
+## 3.4 PM2.5 Boxplot Visualization
+The plot_pm25_boxplot(df, output_dir) function generates a boxplot to examine the distribution and spread of PM2.5 concentrations and perform the following operations: 
+1. Selects the PM2.5 column from the combined dataset.
+2. Removes missing PM2.5 values for the purpose of visualization using dropna().
+3. Creates the output directory if it does not already exist.
+4. Generates a boxplot showing the median, quartiles, whiskers and potential outliers.
+5. Replaces the default horizontal-axis tick label with "All obseravations" using plt.xticks().
+6. Adds a title, axis label and horizontal grid lines.
+7. Saves the figure as a high-resolution PNG image.
+The generated figure is saved at: results/figures/pm25_boxplot.png
+
+The boxplot shows a considerable number of potential outliers above the upper whisker. These observations are not automatically considered errors and will require further investigation before any data-cleaning decisions are made.
+
+## 3.5 Monthly PM2.5 Trend Visualization 
+The plot_monthly_pm25(df, output_dir) function generates a line graph showing how average PM2.5 concentrations change over time and performs the following operations: 
+1. Groups the observations by year and month.
+2. Calculates the mean PM2.5 concentration for each month, automatically excluding missing measurements.
+3. Combines the year and month columns into datetime values using the first day of each month.
+4. Creates a line graph with monthly averages represented by points connected in chronological order.
+5. Adds a title, axis labels and grid lines. Date labels are automatically formatted for readability.
+6. Saves the resulting figure as a high-resolution PNG image.
+The generated figure is saved at: results/figures/pm25_monthly_average.png
+
+The visualization shows substantial month-to-month variation in average PM2.5 concentrations throughout the observation period. It provides an initial overview of temporal patterns that can be investigated further through seasonal analysis.
