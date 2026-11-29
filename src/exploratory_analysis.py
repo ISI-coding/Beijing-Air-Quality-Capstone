@@ -2,6 +2,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 from data_loader import load_data
+from data_preparation import prepare_data
 
 def inspect_data(df):
     """
@@ -171,16 +172,37 @@ def plot_weather_relationships(df, output_dir):
 
         print("\nGraph saved to:", output_file)
         print("")
+def check_data_quality(df):
+    """
+    Check duplicates and missing values before data preparation.
+    """
+    print("\nDATA QUALITY REPORT")
+    print("-------------------")
+    duplicate_count = df.duplicated().sum()
+    print("Duplicate rows:", duplicate_count)
+
+    missing_pm25 = df["PM2.5"].isnull().sum()
+    print("Missing PM2.5 values:", missing_pm25)
+
+    weather_variables = ["TEMP", "DEWP", "PRES", "WSPM"]
+    print("\nMissing weather values:")
+    print(df[weather_variables].isnull().sum())
+
+    print("\nPM2.5 values above 250:")
+    print((df["PM2.5"] > 250).sum())
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parents[1]
     data_dir = project_root / "data" / "raw"
     
     df = load_data(data_dir)
     inspect_data(df)
-
+    check_data_quality(df)
     figures_dir = project_root / "results" / "figures"
     plot_pm25_histogram(df, figures_dir)
     plot_pm25_boxplot(df, figures_dir)
     plot_monthly_pm25(df, figures_dir)
     plot_station_pm25(df, figures_dir)
     plot_weather_relationships(df, figures_dir)
+
+    processed_dir = project_root / "data" / "processed"
+    prepared_df = prepare_data(df, processed_dir)

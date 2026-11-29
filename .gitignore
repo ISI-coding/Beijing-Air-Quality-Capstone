@@ -15,3 +15,10 @@ venv/
 #Temporary files 
 *.log
 *.tmp
+
+# Dataset files
+data/raw/
+data/processed/
+
+# Generated figures
+results/figures/

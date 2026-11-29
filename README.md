@@ -138,3 +138,29 @@ The generated figures are saved in results/figures/:
 These visualizations provide an initial exploration of the associations between meteorological conditions and PM2.5 concentrations. They can help identify possible patterns and relationships that will be investigated further through statistical analysis. 
 
 The scatter plots show associations only and do not establish causal relationships between weather conditions and air pollution.
+
+## 3.8 Data Quality Check
+The check_data_quality() function examines the original dataset before data preparation. It helps identify potential data issues that may affect further analysis and modelling and performs following operations:
+1. Count the number of duplicated observations using df.duplicated().sum().
+2. Counts observations where the target variable PM2.5 is missing.
+3. Checks missing values in four weather variables: TEMP, DEWP, PRES and WSPM.
+4. Counts observations with PM2.5 values above 250 to identify unusually high concentrations that may require further investigation.
+
+The function prints a data quality report directly to the terminal. These checks help us understand the condition of the raw dataset before applying any preparation steps and high PM2.5 values are not removed because they may represent pollution events.
+
+## 3.9 Data Preparation
+The prepare_data() function prepares the combined dataset for further statistical analysis. It creates additional features, handles missing values in the target variable and performs following operations:
+1. Creates a copy of the original DataFrame so that the raw dataset remains unchanged.
+2. Combines the year, month, day and hour columns into a single datetime column. This makes it easier to perform time-based analysis.
+3. Assigns each observation to one of four seasonsbased on its month:
+- Winter: December, January, February
+- Spring: March, April, May
+- Summer: June, July, August
+- Autumn: September, October, November
+4. Removes rows where PM2.5 is missing because PM2.5 is the main target variable of our research.
+5. Creates the data/processed/ directory if it does not exist and saves the resulting dataset as air_quality_prepared.csv.
+
+The function also prints the shape of the prepared dataset and the number of missing PM2.5 values.
+The prepared dataset is used as the input for subsequent statistical analysis and modelling. Other missing meteorological values are retained at this stage and can be handled later depending on the requirements of each analysis or model.
+
+
