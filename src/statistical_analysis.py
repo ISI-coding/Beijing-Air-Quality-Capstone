@@ -9,6 +9,7 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "PM2.5"
 SEASONS = ["Spring", "Summer", "Autumn", "Winter"]
+WEATHER = ["TEMP", "DEWP", "PRES", "WSPM", "RAIN"]
 
 
 def seasonal_summary(data):
@@ -85,6 +86,34 @@ def seasonal_tests(weeks, alpha=0.05):
     return omnibus, posthoc
 
 
+def weather_correlations(data):
+    """
+    Return Pearson and Spearman results for valid PM2.5 and weather pairs.
+    """
+    rows = []
+    for variable in WEATHER:
+        pairs = data[[TARGET, variable]].dropna()
+        row = {
+            "variable": variable,
+            "n": len(pairs),
+            "pearson_r": np.nan,
+            "pearson_p": np.nan,
+            "spearman_rho": np.nan,
+            "spearman_p": np.nan,
+        }
+        if len(pairs) >= 3 and pairs.nunique().min() >= 2:
+            pm25 = pairs[TARGET]
+            weather = pairs[variable]
+            pearson_r, pearson_p = stats.pearsonr(pm25, weather)
+            spearman_r, spearman_p = stats.spearmanr(pm25, weather)
+            row["pearson_r"] = pearson_r
+            row["pearson_p"] = pearson_p
+            row["spearman_rho"] = spearman_r
+            row["spearman_p"] = spearman_p
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("variable")
+
+
 def seasonal_boxplot(data, path):
     """
     Save a boxplot of hourly PM2.5 measurements for each season.
@@ -100,9 +129,23 @@ def seasonal_boxplot(data, path):
     plt.close(fig)
 
 
+def correlation_heatmap(matrix, path):
+    """
+    Save the Pearson correlation matrix as a heatmap.
+    """
+    import seaborn as sns
+
+    fig, ax = plt.subplots(figsize=(7, 5.5), layout="constrained")
+    sns.heatmap(matrix, vmin=-1, vmax=1, center=0, cmap="vlag",
+                annot=True, fmt=".2f", square=True, ax=ax)
+    ax.set_title("Pearson correlations · pairwise complete observations")
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
     """
-    Print seasonal results and save the H1 figure.
+    Run the seasonal and weather analyses and save both figures.
     """
     data = pd.read_csv(ROOT / "data/processed/air_quality_prepared.csv",
                        parse_dates=["datetime"])
@@ -118,7 +161,12 @@ def main():
     if not posthoc.empty:
         print(posthoc.to_string(index=False, float_format=lambda x: f"{x:.5g}"))
     seasonal_boxplot(data, figures / "seasonal_pm25_boxplot.png")
+    print("\nH2: Weather correlations (nominal p-values)")
+    print(weather_correlations(data).to_string(float_format=lambda x: f"{x:.6g}"))
+    matrix = data[[TARGET, *WEATHER]].corr(method="pearson")
+    correlation_heatmap(matrix, figures / "weather_pearson_heatmap.png")
 
 
 if __name__ == "__main__":
     main()
+
