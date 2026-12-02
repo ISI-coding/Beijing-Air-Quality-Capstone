@@ -21,7 +21,7 @@ How are meteorological conditions and temporal patterns associated with PM2.5 co
 - results/: Generated outputs 
 
 ## Reproducibility 
-The analysis will be organized into a reproducible workflow using Python and Snakemake.
+The project uses Python for the analysis and Snakemake to reproduce it. See [Run the workflow and tests](#7-run-the-workflow-and-tests).
 
 ## 2. Data loading (src/data_loader.py)
 The data_loader.py module loads the raw air quality data from all the monitoring stations and puts it all together into one dataset.
@@ -48,7 +48,8 @@ The inspect_data(df) function examines the following aspects:
 
 ## 3.2 Initial Dataset Observations.
 The initial inspection produced the following results:
-Characteristic  |  Result 
+| Characteristic | Result |
+| --- | ---: |
 Total observations  |  420768
 Total variables  |  18
 Monitoring stations  |  12
@@ -163,4 +164,74 @@ The prepare_data() function prepares the combined dataset for further statistica
 The function also prints the shape of the prepared dataset and the number of missing PM2.5 values.
 The prepared dataset is used as the input for subsequent statistical analysis and modelling. Other missing meteorological values are retained at this stage and can be handled later depending on the requirements of each analysis or model.
 
+## 4. Seasonal PM2.5 analysis (H1)
 
+The `src/statistical_analysis.py` script summarizes hourly PM2.5 by season and compares the seasons using weekly averages. The hourly summary includes the count, mean, median, sample standard deviation, minimum, and maximum.
+
+| Season | Hourly readings | Mean PM2.5 (µg/m³) | Median PM2.5 (µg/m³) |
+| --- | ---: | ---: | ---: |
+| Spring | 103,705 | 76.97 | 58 |
+| Summer | 103,671 | 64.67 | 51 |
+| Autumn | 102,746 | 82.33 | 56 |
+| Winter | 101,907 | 95.48 | 56 |
+
+Winter had the highest hourly mean and summer had the lowest. Spring had the highest hourly median. The seasonal boxplot shows the spread of the hourly readings. It hides points beyond the whiskers for readability.
+
+For the statistical test, the script averages hourly readings within each station and day, then combines the station averages into a daily network average. It keeps full Monday–Sunday weeks whose days all fall in the same season. The Kruskal–Wallis test gave **H = 11.9115** and **p = 0.007692** across 196 weeks. The pairwise Mann–Whitney tests with Holm correction found lower weekly values in summer than in autumn (adjusted p = 0.01093) and winter (adjusted p = 0.04793). The weekly aggregation reduces the dependence between nearby hourly readings. Nearby weeks can still be related, so the p-values are approximate.
+
+## 5. Weather and PM2.5 correlations (H2)
+
+The same script calculates Pearson and Spearman correlations between PM2.5 and each weather variable. For each calculation it keeps rows with both values present. The heatmap shows the Pearson correlation matrix for PM2.5 and the five weather variables.
+
+| Weather variable | Valid pairs | Pearson r | Spearman ρ |
+| --- | ---: | ---: | ---: |
+| Temperature (TEMP) | 411,631 | −0.131 | −0.024 |
+| Dew point (DEWP) | 411,626 | +0.115 | +0.241 |
+| Atmospheric pressure (PRES) | 411,636 | +0.019 | −0.070 |
+| Wind speed (WSPM) | 411,712 | −0.272 | −0.329 |
+| Precipitation (RAIN) | 411,639 | −0.014 | −0.020 |
+
+Wind speed had the strongest negative relationship with PM2.5 under both methods. Dew point showed a positive rank correlation, and precipitation was close to zero. The script prints nominal p-values. Repeated measurements across hours and stations limit how those p-values can be interpreted. The correlations describe associations in the observed data and do not establish causation.
+
+## 6. PM2.5 regression (H3)
+
+The `src/regression_analysis.py` script compares two models on a later time period. The first 80% of distinct timestamps are used for training and the last 20% for testing. This keeps measurements from the same hour together. Missing weather values are filled with medians calculated from the training data.
+
+The baseline predicts the training mean for every test row. The linear model uses NumPy least squares with the five weather variables and sine/cosine features for hour and month. Training used 329,478 rows. Testing used 82,551 rows starting at 09:00 on 12 May 2016.
+
+| Model | Test R² | MAE (µg/m³) | RMSE (µg/m³) |
+| --- | ---: | ---: | ---: |
+| Training-mean baseline | −0.00059 | 59.95 | 83.41 |
+| Linear regression | 0.36109 | 47.48 | 66.65 |
+
+The linear model improved all three metrics on the test period. It still produced 3,531 negative predictions and tended to underestimate many high pollution readings. Its weather inputs are for the hour being predicted, so advance forecasting would need forecast weather or inputs available earlier.
+
+## 7. Run the workflow and tests
+
+Download the [Beijing Multi-Site Air Quality dataset](https://doi.org/10.24432/C5RK5G) and put all 12 station CSV files directly in `data/raw/`. The workflow generates `data/processed/air_quality_prepared.csv`.
+
+Use Python 3.11 with NumPy, pandas, Matplotlib, Seaborn, SciPy, and pytest. You can create a Conda environment with these dependencies:
+
+```bash
+conda create -n beijing-air-quality -c conda-forge python=3.11 numpy pandas matplotlib seaborn scipy pytest
+conda activate beijing-air-quality
+```
+
+Install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) if it is not already available. With the project environment active, run these commands from the repository root:
+
+```bash
+snakemake --cores 1 --dry-run
+snakemake --cores 1
+python -m pytest -q
+```
+
+The `Snakefile` runs data preparation before the statistical and regression scripts. It writes these four figures to `results/figures/`:
+
+| Figure | What it shows |
+| --- | --- |
+| `seasonal_pm25_boxplot.png` | Hourly PM2.5 distribution by season |
+| `weather_pearson_heatmap.png` | Pearson correlations for PM2.5 and the weather variables |
+| `pm25_actual_vs_predicted.png` | Measured and predicted PM2.5 on the test period |
+| `pm25_residuals.png` | Test errors, calculated as actual minus predicted |
+
+The seven tests in `tests/test_analysis.py` cover seasonal summaries, Holm correction, missing and constant correlation inputs, the chronological split, training-only imputation, and regression metrics. The raw and processed data folders are ignored by Git.
