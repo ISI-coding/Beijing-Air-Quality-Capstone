@@ -22,3 +22,6 @@ data/processed/
 
 # Generated figures
 results/figures/
+
+#.snakemake
+.snakemake/
