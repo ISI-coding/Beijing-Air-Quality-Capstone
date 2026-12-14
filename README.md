@@ -235,3 +235,14 @@ The `Snakefile` runs data preparation before the statistical and regression scri
 | `pm25_residuals.png` | Test errors, calculated as actual minus predicted |
 
 The seven tests in `tests/test_analysis.py` cover seasonal summaries, Holm correction, missing and constant correlation inputs, the chronological split, training-only imputation, and regression metrics. The raw and processed data folders are ignored by Git.
+
+
+## Team contributions 
+-    Team member        |                   Contribution
+
+1. Valiyev Ismayil      |  Data Processing, data loading, project code.
+2. Rustam Karimli       |  Statistical and regression analysises, project code.
+3. Aylin Mikayilova     | Presentation preparation and slide design.
+4. Ayan Quliyeva        |  Presentation preparation and visualizations.
+5. Muhammed Khojanazar  |  Research paper writing and results interpretation.
+6. Ramal Mammadli       |  Research paper writing and literature review.

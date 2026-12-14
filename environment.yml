@@ -7,6 +7,6 @@ dependencies:
 - matplotlib
 - seaborn
 - scipy
-- scikit-learn
 - pytest 
 - pip
+- snakemake 
