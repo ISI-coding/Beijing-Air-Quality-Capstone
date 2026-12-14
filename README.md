@@ -238,11 +238,11 @@ The seven tests in `tests/test_analysis.py` cover seasonal summaries, Holm corre
 
 
 ## Team contributions 
--    Team member        |                   Contribution
+-    Team member             |                 Contribution
 
-1. Valiyev Ismayil      |  Data Processing, data loading, project code.
-2. Rustam Karimli       |  Statistical and regression analysises, project code.
-3. Aylin Mikayilova     | Presentation preparation and slide design.
-4. Ayan Quliyeva        |  Presentation preparation and visualizations.
-5. Muhammed Khojanazar  |  Research paper writing and results interpretation.
-6. Ramal Mammadli       |  Research paper writing and literature review.
+1. Valiyev Ismayil           |  Data Processing, data loading, project code.
+2. Rustam Karimli            |  Statistical and regression analysises, project code.
+3. Aylin Mikayilova          |  Presentation preparation and slide design.
+4. Ayan Quliyeva             |  Presentation preparation and visualizations.
+5. Muhammad Amin Khojanazar  |  Research paper writing and results interpretation.
+6. Ramal Mammadli            |  Research paper writing and literature review.
